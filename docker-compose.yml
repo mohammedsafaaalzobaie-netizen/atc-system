@@ -1,0 +1,98 @@
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+
+    container_name: laravel_app
+
+    ports:
+      - "8080:80"
+
+    volumes:
+      - ./src:/var/www/html
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # عامل الطابور: ينفّذ مهام فحص الأجهزة (PollDeviceJob) والتنبيهات
+  queue:
+    image: laravel-docker-app:latest
+    pull_policy: never
+    container_name: laravel_queue
+    restart: unless-stopped
+    user: www-data
+    working_dir: /var/www/html
+    environment:
+      HOME: /tmp
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=1", "--timeout=100", "--max-time=3600"]
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # المجدول: يشغّل devices:poll كل دقيقة وتنظيف السجلات يومياً
+  scheduler:
+    image: laravel-docker-app:latest
+    pull_policy: never
+    container_name: laravel_scheduler
+    restart: unless-stopped
+    user: www-data
+    working_dir: /var/www/html
+    environment:
+      HOME: /tmp
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+
+    container_name: laravel_db
+
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_DATABASE:-laravel_db}
+      MARIADB_USER: ${DB_USERNAME:-laravel_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - db_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+
+    container_name: laravel_phpmyadmin
+
+    restart: unless-stopped
+
+    ports:
+      - "8081:80"
+
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

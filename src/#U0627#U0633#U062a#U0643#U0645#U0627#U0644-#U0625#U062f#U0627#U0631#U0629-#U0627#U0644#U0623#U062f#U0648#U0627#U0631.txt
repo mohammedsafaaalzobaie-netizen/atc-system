@@ -1,0 +1,20 @@
+استكمال صفحة /admin/roles
+
+الملفات المضمنة في الحزمة:
+- routes/web.php : ربط مسارات إدارة الأدوار بـ RoleController بدلاً من النص الثابت، مع الحفاظ على اسم المسار admin.roles حتى يستمر رابط Navbar الحالي بالعمل.
+- app/Http/Controllers/RoleController.php : نسخة من المتحكم الموجود بالمشروع مع تعديل وجهة الرجوع بعد الحفظ والحذف إلى admin.roles.
+- resources/views/roles/index.blade.php : قائمة الأدوار وعدد المستخدمين والصلاحيات.
+- resources/views/roles/create.blade.php : إنشاء دور واختيار صلاحياته.
+- resources/views/roles/edit.blade.php : تعديل الدور وصلاحياته.
+
+الحماية:
+- عرض القائمة يحتاج صلاحية roles.view.
+- إنشاء وتعديل وحذف الأدوار يتطلب دور Super Admin.
+- لا يسمح بحذف دور Super Admin أو دور مرتبط بمستخدمين.
+- يتم تحديث cache الصلاحيات بعد تعديلها.
+
+انسخ الملفات إلى المسارات المطابقة داخل مشروعك ثم نفّذ:
+php artisan optimize:clear
+php artisan route:list --path=admin/roles
+
+تأكد أن صلاحية roles.view موجودة وممنوحة للحساب الذي تريد السماح له بعرض القائمة.
