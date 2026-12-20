@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+    // الثقة بالبروكسي (Cloudflare Tunnel) حتى تُولَّد الروابط بـ https الصحيح
+    $middleware->trustProxies(at: '*');
+
 
 
     $middleware->web(append: [

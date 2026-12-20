@@ -7,6 +7,8 @@ services:
 
     container_name: laravel_app
 
+    restart: unless-stopped
+
     ports:
       - "8080:80"
 
@@ -93,6 +95,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # نفق Cloudflare المجاني: يعطي رابطاً عاماً https للتطبيق فقط (بدون phpMyAdmin أو قاعدة البيانات)
+  # الرابط يظهر في: docker logs laravel_tunnel | grep trycloudflare
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: laravel_tunnel
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://app:80"]
+    depends_on:
+      - app
 
 volumes:
   db_data:
