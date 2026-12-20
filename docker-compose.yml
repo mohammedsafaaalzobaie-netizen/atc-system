@@ -59,10 +59,10 @@ services:
     restart: unless-stopped
 
     environment:
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MARIADB_DATABASE: ${DB_DATABASE:-laravel_db}
-      MARIADB_USER: ${DB_USERNAME:-laravel_user}
-      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: laravel_db
+      MARIADB_USER: laravel_user
+      MARIADB_PASSWORD: laravel123
 
     ports:
       - "3306:3306"
